@@ -3,1538 +3,334 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dunia Kuis Ceria TK - Belajar Sambil Bermain</title>
+    <title>Dunia Kuis Ceria TK</title>
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Fredoka & Nunito -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        display: ['Fredoka', 'sans-serif'],
-                        body: ['Nunito', 'sans-serif'],
-                    },
-                    animation: {
-                        'bounce-slow': 'bounce 2.5s infinite',
-                        'wiggle': 'wiggle 0.45s ease-in-out',
-                        'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-                        'float': 'float 3s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        wiggle: {
-                            '0%, 100%': { transform: 'rotate(-4deg)' },
-                            '50%': { transform: 'rotate(4deg)' },
-                        },
-                        pop: {
-                            '0%': { transform: 'scale(0.88)', opacity: '0' },
-                            '100%': { transform: 'scale(1)', opacity: '1' },
-                        },
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0px)' },
-                            '50%': { transform: 'translateY(-8px)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Nunito', sans-serif;
-            background: linear-gradient(135deg, #FEF9C3 0%, #DCFCE7 48%, #E0F2FE 100%);
-            min-height: 100vh;
-            overflow-x: hidden;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        h1, h2, h3, .font-display {
-            font-family: 'Fredoka', sans-serif;
-        }
-
-        /* Pola Titik Lembut Latar Belakang */
-        .bg-pattern {
-            background-image: radial-gradient(rgba(255, 255, 255, 0.85) 2.5px, transparent 2.5px);
-            background-size: 32px 32px;
-        }
-
-        /* Efek Tombol 3D Ramah Anak */
-        .btn-3d {
-            transition: transform 0.14s ease, box-shadow 0.14s ease;
-            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
-        }
-        .btn-3d:active:not(:disabled) {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
-        }
-
-        /* Efek Kartu Tema & Jawaban 3D */
-        .card-3d {
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
-            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.12);
-        }
-        .card-3d:hover:not(:disabled) {
-            transform: translateY(-4px) scale(1.015);
-        }
-        .card-3d:active:not(:disabled) {
-            transform: translateY(4px) scale(0.985);
-            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.12);
-        }
-
-        /* Animasi Partikel Konfeti & Bintang */
-        .confetti-piece {
-            position: fixed;
-            pointer-events: none;
-            z-index: 9999;
-            font-size: 1.9rem;
-            animation: fallAndFade 1.8s ease-out forwards;
-        }
-
-        @keyframes fallAndFade {
-            0% {
-                transform: translateY(-20px) rotate(0deg) scale(0.6);
-                opacity: 1;
-            }
-            60% {
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(88vh) rotate(360deg) scale(1.2);
-                opacity: 0;
-            }
-        }
-
-        /* Styling khusus saat mode print rekap */
-        @media print {
-            body * {
-                visibility: hidden;
-            }
-            #teacher-modal, #teacher-modal * {
-                visibility: visible;
-            }
-            #teacher-modal {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                background: white !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-        }
+        body { font-family: 'Nunito', sans-serif; background-color: #f0f9ff; }
+        h1, h2, h3, .font-fun { font-family: 'Fredoka', cursive; }
+        .bouncing { animation: bounce 1s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
     </style>
 </head>
-<body class="bg-pattern text-slate-800 flex flex-col justify-between">
+<body class="min-h-screen flex flex-col items-center justify-between p-4 max-w-md mx-auto">
 
-    <!-- ==================== HEADER NAVIGASI ATAS ==================== -->
-    <header class="w-full max-w-6xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2 z-20">
-        <!-- Tombol Menu Utama / Beranda -->
-        <button onclick="goHome()" class="flex items-center gap-2 bg-white/95 hover:bg-white px-4 py-2.5 rounded-2xl shadow-sm border-2 border-amber-300 font-display font-bold text-amber-600 text-base sm:text-lg transition active:scale-95">
-            <span class="text-xl">🏠</span>
-            <span>Menu Utama</span>
-        </button>
-
-        <!-- Indikator Bintang Pemain (Muncul saat kuis berlangsung) -->
-        <div id="header-score-badge" class="hidden items-center gap-2 bg-amber-400 text-amber-950 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full border-4 border-white shadow-md font-display font-bold text-lg sm:text-xl">
-            <span class="text-2xl animate-pulse">⭐</span>
-            <span id="header-star-count">0</span>
-            <span class="text-sm font-body font-extrabold opacity-80">/ <span id="header-total-count">5</span></span>
-        </div>
-
-        <!-- Kontrol Suara & Rekap Nilai -->
-        <div class="flex items-center gap-2">
-            <button id="btn-toggle-sound" onclick="toggleSound()" title="Matikan / Nyalakan Suara" class="bg-white/95 hover:bg-white p-2.5 rounded-2xl shadow-sm border-2 border-sky-300 text-xl transition active:scale-95" aria-label="Toggle Suara">
-                🔊
-            </button>
-            <button onclick="openTeacherModal()" class="flex items-center gap-2 bg-indigo-500 hover:bg-indigo-600 text-white px-3.5 sm:px-4 py-2.5 rounded-2xl btn-3d font-display font-semibold text-sm sm:text-base">
-                <span>📋</span>
-                <span class="hidden xs:inline sm:inline">Rekap Nilai</span>
-            </button>
-        </div>
+    <!-- Header -->
+    <header class="w-full text-center py-3">
+        <h1 class="text-3xl font-bold text-amber-500 drop-shadow">🎈 Kuis Ceria TK 🎈</h1>
+        <p class="text-gray-500 text-sm">Belajar sambil bermain penuh warna!</p>
     </header>
 
-    <!-- ==================== KONTAINER UTAMA ==================== -->
-    <main class="flex-grow flex items-center justify-center w-full max-w-6xl mx-auto px-4 py-4">
-
-        <!-- ==================== 1. HALAMAN BERANDA (MENU PILIHAN KUIS) ==================== -->
-        <section id="screen-home" class="w-full animate-pop">
-            <!-- Banner Sambutan & Input Nama Anak -->
-            <div class="bg-white/95 backdrop-blur-sm rounded-[2.25rem] p-5 sm:p-8 shadow-xl border-4 border-amber-300 mb-6">
-                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-                    <!-- Judul & Sapaan -->
-                    <div class="text-center lg:text-left flex-1">
-                        <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 font-extrabold px-4 py-1 rounded-full text-xs sm:text-sm mb-2 border-2 border-emerald-300">
-                            <span>🎈</span>
-                            <span>Belajar Sambil Bermain • Usia 4–6 Tahun</span>
-                        </div>
-                        <h1 class="text-3xl sm:text-5xl font-display font-bold text-orange-500 drop-shadow-xs leading-tight mb-2">
-                            Dunia Kuis Ceria TK 🌈
-                        </h1>
-                        <p class="text-slate-600 text-base sm:text-lg font-bold">
-                            Pilih tema kuis kesukaanmu di bawah ini dan kumpulkan semua bintang emas!
-                        </p>
-                    </div>
-
-                    <!-- Kotak Input Nama Anak (Opsional, Default: Adik Pintar) -->
-                    <div class="bg-amber-50 border-3 border-amber-200 rounded-3xl p-4 sm:p-5 w-full lg:w-96 shrink-0">
-                        <div class="flex items-center justify-between mb-1.5">
-                            <label for="child-name-input" class="font-display font-bold text-base sm:text-lg text-amber-800">
-                                👧👦 Nama Adik (Opsional):
-                            </label>
-                            <span id="total-collected-badge" class="bg-amber-400 text-amber-950 font-display font-bold text-xs px-2.5 py-0.5 rounded-full">
-                                ⭐ 0 / 25 Bintang
-                            </span>
-                        </div>
-                        <input 
-                            type="text" 
-                            id="child-name-input" 
-                            placeholder="Adik Pintar" 
-                            maxlength="24"
-                            oninput="handleNameChange()"
-                            class="w-full text-center text-xl font-display font-bold text-slate-800 bg-white border-3 border-amber-300 focus:border-orange-400 focus:outline-none rounded-2xl py-2.5 px-4 placeholder:text-slate-400 transition"
-                        >
-                        <p class="text-xs text-amber-700/80 font-semibold text-center mt-1.5">
-                            Kosongkan jika ingin memakai nama <strong>"Adik Pintar"</strong>
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Grid 5 Kartu Pilihan Tema Kuis -->
-            <div id="themes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-6">
-                <!-- Di-render otomatis oleh JavaScript -->
-            </div>
-
-            <!-- Tombol Spesial: Mode Acak / Campuran (10 Soal) -->
-            <div class="bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 rounded-[2rem] p-5 sm:p-6 shadow-xl border-4 border-white text-white flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row">
-                    <div class="w-16 h-16 bg-white/20 backdrop-blur-xs rounded-2xl flex items-center justify-center text-4xl shrink-0 animate-bounce-slow">
-                        🎲
-                    </div>
-                    <div>
-                        <div class="inline-block bg-amber-300 text-amber-950 font-display font-bold text-xs px-3 py-0.5 rounded-full mb-1">
-                            TANTANGAN SPESIAL • 10 SOAL ACAK
-                        </div>
-                        <h2 class="text-2xl sm:text-3xl font-display font-bold">
-                            Mode Acak / Campuran
-                        </h2>
-                        <p class="text-purple-100 text-sm sm:text-base font-semibold">
-                            Gabungan seru dari semua tema: Buah, Hewan, Angka, Huruf &amp; Transportasi!
-                        </p>
-                    </div>
-                </div>
-                <button onclick="startQuiz('mixed')" class="w-full sm:w-auto shrink-0 bg-amber-400 hover:bg-amber-300 text-amber-950 font-display font-bold text-xl sm:text-2xl px-8 py-4 rounded-2xl btn-3d border-b-4 border-amber-600 flex items-center justify-center gap-2">
-                    <span>🚀</span>
-                    <span>Mulai Acak!</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- ==================== 2. HALAMAN BERMAIN KUIS ==================== -->
-        <section id="screen-quiz" class="hidden w-full max-w-4xl bg-white/95 backdrop-blur-sm rounded-[2.5rem] p-5 sm:p-8 shadow-xl border-4 border-sky-300 animate-pop">
-            
-            <!-- Info Tema & Nomor Soal -->
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span id="quiz-theme-badge" class="inline-flex items-center gap-2 bg-sky-100 text-sky-800 font-display font-bold px-4 py-1.5 rounded-2xl text-base sm:text-lg border-2 border-sky-300">
-                    🍎 Tema: Buah &amp; Warna
-                </span>
-                <span id="question-counter" class="font-display font-bold text-slate-500 text-base sm:text-lg">
-                    Soal 1 dari 5
-                </span>
-            </div>
-
-            <!-- Progress Bar Visual dengan Karakter Berjalan menuju Garis Finis -->
-            <div class="relative w-full pt-4 pb-2 mb-5">
-                <div class="w-full bg-slate-100 h-5 rounded-full overflow-hidden border-2 border-slate-200">
-                    <div id="progress-bar" class="bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-400 h-full rounded-full transition-all duration-500" style="width: 20%;"></div>
-                </div>
-                <!-- Karakter Berjalan -->
-                <div id="progress-runner" class="absolute top-0 -translate-x-1/2 text-2xl sm:text-3xl transition-all duration-500 drop-shadow-xs" style="left: 20%;">
-                    🏃‍♂️
-                </div>
-                <!-- Bendera Finis -->
-                <div class="absolute top-0 right-0 text-2xl sm:text-3xl">
-                    🏁
-                </div>
-            </div>
-
-            <!-- Kotak Pertanyaan & Visual Pendukung -->
-            <div class="bg-amber-50/90 border-3 border-amber-200 rounded-3xl p-5 sm:p-6 mb-5 text-center">
-                
-                <!-- Visual Pendukung Soal (Misal: Gambar Buah, Kumpulan Hewan untuk Dihitung, atau Gambar Benda Huruf Awal) -->
-                <div id="question-visual-box" class="hidden flex-col items-center justify-center mb-4">
-                    <div id="question-visual-content" class="bg-white px-6 py-4 rounded-3xl border-3 border-amber-300 shadow-xs inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 max-w-full">
-                        <!-- Konten visual soal diisi dinamis via JS -->
-                    </div>
-                    <span id="question-visual-caption" class="hidden mt-2 bg-amber-200/80 text-amber-900 font-display font-bold px-4 py-1 rounded-full text-lg">
-                    </span>
-                </div>
-
-                <!-- Teks Pertanyaan -->
-                <p id="question-text" class="text-xl sm:text-2xl md:text-3xl font-display font-semibold text-slate-800 leading-relaxed mb-5">
-                    Pertanyaan akan muncul di sini...
-                </p>
-
-                <!-- Tombol Bacakan Soal 🔊 -->
-                <button id="btn-speak" onclick="speakCurrentQuestion()" class="inline-flex items-center gap-3 bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-lg sm:text-xl px-6 py-3 rounded-2xl btn-3d">
-                    <span>Bacakan Soal</span>
-                    <span id="speak-icon" class="text-2xl">🔊</span>
-                </button>
-            </div>
-
-            <!-- Banner Umpan Balik / Penjelasan Ramah -->
-            <div id="feedback-box" class="hidden mb-5 p-4 rounded-3xl text-center font-display font-bold text-lg sm:text-2xl border-4 transition-all">
-                <!-- Diisi dinamis saat anak menjawab -->
-            </div>
-
-            <!-- Grid 3 Kartu Jawaban Besar -->
-            <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-                <!-- Di-render dinamis oleh JS -->
-            </div>
-
-        </section>
-
-        <!-- ==================== 3. LAYAR HASIL & SERTIFIKAT BINTANG ==================== -->
-        <section id="screen-result" class="hidden w-full max-w-3xl bg-white/95 backdrop-blur-sm rounded-[2.5rem] p-6 sm:p-10 shadow-xl border-4 border-amber-400 text-center animate-pop">
-            <div class="text-6xl sm:text-7xl mb-2 animate-bounce">🏆</div>
-            
-            <span id="result-theme-label" class="inline-block bg-amber-100 text-amber-800 font-extrabold px-4 py-1 rounded-full text-sm sm:text-base mb-2 border-2 border-amber-300">
-                Tema: Buah &amp; Warna
-            </span>
-
-            <h2 class="text-3xl sm:text-5xl font-display font-bold text-orange-500 mb-2">
-                Hebat, <span id="result-child-name" class="text-emerald-600 underline decoration-wavy decoration-amber-400">Adik Pintar</span>!
-            </h2>
-
-            <p id="result-praise-text" class="text-lg sm:text-2xl font-bold text-slate-600 mb-6">
-                Kamu telah menyelesaikan kuis dengan penuh semangat!
-            </p>
-
-            <!-- Kotak Display Bintang -->
-            <div class="bg-gradient-to-b from-amber-50 to-orange-50 border-4 border-amber-300 rounded-3xl p-6 max-w-lg mx-auto mb-8 shadow-inner">
-                <p class="font-display font-bold text-amber-800 text-lg sm:text-xl mb-3">
-                    Bintang yang Kamu Kumpulkan:
-                </p>
-                
-                <!-- Barisan Bintang Visual (5 atau 10 bintang) -->
-                <div id="result-stars-container" class="flex flex-wrap justify-center gap-2 text-3xl sm:text-5xl mb-4">
-                    <!-- Bintang di-render via JS -->
-                </div>
-
-                <div class="inline-block bg-white px-6 py-2 rounded-2xl border-2 border-amber-200 font-display font-bold text-2xl sm:text-3xl text-orange-600">
-                    <span id="result-score-number">5</span> / <span id="result-max-number">5</span> Bintang
-                </div>
-            </div>
-
-            <!-- Tombol Navigasi Akhir -->
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <button onclick="replayCurrentTheme()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-xl px-7 py-4 rounded-2xl btn-3d">
-                    <span>🔄</span>
-                    <span>Main Tema Ini Lagi</span>
-                </button>
-                <button onclick="goHome()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-xl px-7 py-4 rounded-2xl btn-3d">
-                    <span>🎯</span>
-                    <span>Pilih Kuis Lain</span>
-                </button>
-            </div>
-        </section>
-
+    <!-- Main Container -->
+    <main id="app-container" class="w-full bg-white rounded-3xl shadow-xl p-6 border-4 border-amber-300 my-auto">
+        <!-- Render dinamis lewat JavaScript -->
     </main>
 
-    <!-- Footer -->
-    <footer class="text-center py-3 text-slate-500 text-xs sm:text-sm font-semibold">
-        Dunia Kuis Ceria TK • Media Belajar Interaktif Anak Usia Dini 🌈
+    <!-- Footer / Navigasi Bawah -->
+    <footer class="w-full text-center py-2 text-xs text-gray-400">
+        Dunia Kuis Anak TK &bull; 2026
     </footer>
 
-    <!-- ==================== MODAL REKAP NILAI (GURU & ORANG TUA) ==================== -->
-    <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl border-4 border-indigo-300 overflow-hidden flex flex-col max-h-[90vh] animate-pop">
-            <!-- Header Modal -->
-            <div class="bg-indigo-600 text-white px-6 py-4 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <span class="text-3xl">📋</span>
-                    <div>
-                        <h3 class="font-display font-bold text-xl sm:text-2xl">Rekap Nilai (Guru &amp; Orang Tua)</h3>
-                        <p class="text-indigo-200 text-xs sm:text-sm font-semibold">Riwayat skor anak per tema kuis tersimpan otomatis</p>
-                    </div>
-                </div>
-                <button onclick="closeTeacherModal()" class="no-print bg-white/20 hover:bg-white/30 text-white w-10 h-10 rounded-xl font-bold text-xl flex items-center justify-center transition">
-                    ✕
-                </button>
-            </div>
-
-            <!-- Body Modal -->
-            <div class="p-5 sm:p-6 overflow-y-auto flex-grow">
-                <!-- Toast Notifikasi -->
-                <div id="modal-toast" class="hidden mb-4 bg-emerald-100 border-2 border-emerald-400 text-emerald-800 px-4 py-2.5 rounded-xl font-bold text-sm text-center">
-                    ✅ Laporan berhasil disalin! Siap ditempel (Paste) ke WhatsApp.
-                </div>
-
-                <!-- Ringkasan Bintang Terbaik per Tema -->
-                <div class="mb-5">
-                    <h4 class="font-display font-bold text-slate-700 text-base sm:text-lg mb-2">
-                        🌟 Pencapaian Bintang Terbaik Per Tema:
-                    </h4>
-                    <div id="modal-theme-summary" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
-                        <!-- Diisi otomatis via JS -->
-                    </div>
-                </div>
-
-                <!-- Tabel Riwayat Bermain -->
-                <h4 class="font-display font-bold text-slate-700 text-base sm:text-lg mb-2">
-                    📝 Riwayat Bermain Anak:
-                </h4>
-                <div class="overflow-x-auto rounded-2xl border-2 border-slate-200">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-100 text-slate-700 font-display text-sm sm:text-base border-b-2 border-slate-200">
-                                <th class="py-3 px-4">No</th>
-                                <th class="py-3 px-4">Nama Anak</th>
-                                <th class="py-3 px-4">Tema Kuis</th>
-                                <th class="py-3 px-4 text-center">Perolehan Bintang</th>
-                                <th class="py-3 px-4">Apresiasi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="recap-table-body" class="divide-y divide-slate-200 text-sm sm:text-base font-semibold">
-                            <!-- Baris riwayat diisi via JS -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Footer Modal -->
-            <div class="no-print bg-slate-50 px-6 py-4 border-t-2 border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                <button onclick="confirmClearRecords()" id="btn-clear-records" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-4 py-2.5 rounded-xl text-sm transition">
-                    🗑️ Reset Semua Nilai
-                </button>
-
-                <div class="flex items-center gap-2 ml-auto">
-                    <button onclick="copyWhatsAppReport()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold px-4 py-2.5 rounded-xl text-sm sm:text-base shadow-sm flex items-center gap-2 transition">
-                        <span>💬</span>
-                        <span>Salin Laporan ke WhatsApp</span>
-                    </button>
-                    <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold px-4 py-2.5 rounded-xl text-sm sm:text-base shadow-sm flex items-center gap-2 transition">
-                        <span>🖨️</span>
-                        <span>Cetak / Print Rekap</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== JAVASCRIPT LOGIKA LENGKAP ==================== -->
+    <!-- Web Audio & Speech Synthesis Script -->
     <script>
-        // ==================== 1. KONFIGURASI 5 TEMA KUIS & BANK SOAL ====================
-        const quizThemes = [
-            {
-                id: 'buah_warna',
-                title: 'Buah & Warna',
-                subtitle: 'Tebak buah dari ciri-ciri & mencocokkan warna buah',
-                emoji: '🍓',
-                decorEmojis: ['🍎', '🍌', '🍇'],
-                introSpeech: 'Ayo bermain kuis Buah dan Warna! Kita tebak nama buah segar dan warnanya ya!',
-                cardBg: 'bg-gradient-to-br from-rose-50 to-orange-100',
-                borderClass: 'border-rose-300 hover:border-rose-400',
-                badgeBg: 'bg-rose-500 text-white',
-                titleColor: 'text-rose-600',
-                questions: [
-                    {
-                        themeId: 'buah_warna',
-                        questionText: 'Kulitku berwarna merah dan berbintik-bintik kecil. Rasanya manis kecut dan ada daun kecil di atasku. Buah apakah aku?',
-                        speechText: 'Kulitku berwarna merah dan berbintik-bintik kecil. Rasanya manis kecut dan ada daun kecil di atasku. Buah apakah aku?',
-                        correctId: 'strawberry',
-                        explanation: 'Betul! Ini adalah buah Strawberry yang berwarna merah segar!',
-                        options: [
-                            { id: 'strawberry', label: 'STRAWBERRY', emoji: '🍓', bg: 'bg-rose-50 border-rose-300' },
-                            { id: 'pisang', label: 'PISANG', emoji: '🍌', bg: 'bg-amber-50 border-amber-300' },
-                            { id: 'jeruk', label: 'JERUK', emoji: '🍊', bg: 'bg-orange-50 border-orange-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'buah_warna',
-                        questionText: 'Badanku bulat besar, kulit luarnya hijau, tapi isinya merah menyala dan berair segar. Buah apakah aku?',
-                        speechText: 'Badanku bulat besar, kulit luarnya hijau, tapi isinya merah menyala dan berair segar. Buah apakah aku?',
-                        correctId: 'semangka',
-                        explanation: 'Tepat! Buah Semangka kulitnya hijau dan dalamnya merah manis!',
-                        options: [
-                            { id: 'kelapa', label: 'KELAPA', emoji: '🥥', bg: 'bg-stone-50 border-stone-300' },
-                            { id: 'semangka', label: 'SEMANGKA', emoji: '🍉', bg: 'bg-emerald-50 border-emerald-300' },
-                            { id: 'nanas', label: 'NANAS', emoji: '🍍', bg: 'bg-yellow-50 border-yellow-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'buah_warna',
-                        questionText: 'Kulitku kuning terang, bentukku panjang melengkung, dan monyet suka makan aku. Buah apakah aku?',
-                        speechText: 'Kulitku kuning terang, bentukku panjang melengkung, dan monyet suka makan aku. Buah apakah aku?',
-                        correctId: 'pisang',
-                        explanation: 'Hebat! Buah Pisang berwarna kuning dan manis rasanya!',
-                        options: [
-                            { id: 'apel', label: 'APEL', emoji: '🍎', bg: 'bg-red-50 border-red-300' },
-                            { id: 'anggur', label: 'ANGGUR', emoji: '🍇', bg: 'bg-purple-50 border-purple-300' },
-                            { id: 'pisang', label: 'PISANG', emoji: '🍌', bg: 'bg-yellow-50 border-yellow-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'buah_warna',
-                        visualEmojis: ['🍊'],
-                        visualCaption: 'Buah Jeruk',
-                        questionText: 'Lihat gambar buah Jeruk di atas! Apa warna dari buah Jeruk ini?',
-                        speechText: 'Lihat gambar buah Jeruk! Apa warna dari buah Jeruk ini?',
-                        correctId: 'oranye',
-                        explanation: 'Pintar! Buah Jeruk berwarna Oranye cerah!',
-                        options: [
-                            { id: 'merah', label: 'MERAH', colorHex: '#EF4444', borderHex: '#B91C1C' },
-                            { id: 'oranye', label: 'ORANYE', colorHex: '#F97316', borderHex: '#C2410C' },
-                            { id: 'ungu', label: 'UNGU', colorHex: '#9333EA', borderHex: '#6B21A8' }
-                        ]
-                    },
-                    {
-                        themeId: 'buah_warna',
-                        visualEmojis: ['🍇'],
-                        visualCaption: 'Buah Anggur',
-                        questionText: 'Manis sekali buah Anggur ini! Apa warna buah Anggur?',
-                        speechText: 'Manis sekali buah Anggur ini! Apa warna buah Anggur?',
-                        correctId: 'ungu',
-                        explanation: 'Luar biasa! Buah Anggur ini berwarna Ungu!',
-                        options: [
-                            { id: 'kuning', label: 'KUNING', colorHex: '#FACC15', borderHex: '#CA8A04' },
-                            { id: 'hijau', label: 'HIJAU', colorHex: '#22C55E', borderHex: '#15803D' },
-                            { id: 'ungu', label: 'UNGU', colorHex: '#9333EA', borderHex: '#6B21A8' }
-                        ]
-                    }
+        // Database 5 Tema Kuis
+        const kuisData = {
+            buah: {
+                title: "🍓 Buah & Warna",
+                soal: [
+                    { t: "Kulitku merah dan berbintik-bintik kecil di luar. Siapakah aku?", o: ["🍓 Strawberry", "🍌 Pisang", "🍊 Jeruk"], j: 0 },
+                    { t: "Badanku bulat besar, kulit luar hijau, isi merah menyala banyak biji. Siapakah aku?", o: ["🍉 Semangka", "🥥 Kelapa", "🍍 Nanas"], j: 0 },
+                    { t: "Kulitku kuning terang, bentuk panjang melengkung, disukai monyet. Apakah aku?", o: ["🍌 Pisang", "🍎 Apel", "🍇 Anggur"], j: 0 },
+                    { t: "Jeruk punya warna khas yang sama dengan namanya. Warna apakah itu?", o: ["Merah", "Oranye", "Biru"], j: 1 },
+                    { t: "Buah alpukat matang memiliki daging buah berwarna apa di dalamnya?", o: ["Hijau", "Merah", "Merah Muda"], j: 0 }
                 ]
             },
-            {
-                id: 'dunia_hewan',
-                title: 'Dunia Hewan',
-                subtitle: 'Tebak suara dan ciri hewan darat, air, dan udara',
-                emoji: '🦁',
-                decorEmojis: ['🐰', '🐟', '🐦'],
-                introSpeech: 'Selamat datang di Dunia Hewan! Ayo kita tebak suara dan nama hewan-hewan lucu!',
-                cardBg: 'bg-gradient-to-br from-emerald-50 to-teal-100',
-                borderClass: 'border-emerald-300 hover:border-emerald-400',
-                badgeBg: 'bg-emerald-600 text-white',
-                titleColor: 'text-emerald-700',
-                questions: [
-                    {
-                        themeId: 'dunia_hewan',
-                        questionText: 'Aku punya telinga panjang, suka melompat-lompat, dan makananku wortel. Hewan apakah aku?',
-                        speechText: 'Aku punya telinga panjang, suka melompat-lompat, dan makananku wortel. Hewan apakah aku?',
-                        correctId: 'kelinci',
-                        explanation: 'Benar! Kelinci bertelinga panjang dan suka makan wortel!',
-                        options: [
-                            { id: 'kelinci', label: 'KELINCI', emoji: '🐰', bg: 'bg-pink-50 border-pink-300' },
-                            { id: 'kucing', label: 'KUCING', emoji: '🐱', bg: 'bg-amber-50 border-amber-300' },
-                            { id: 'bebek', label: 'BEBEK', emoji: '🦆', bg: 'bg-sky-50 border-sky-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'dunia_hewan',
-                        questionText: 'Suaraku "Moo... moo...". Aku bertubuh besar dan menghasilkan susu sehat. Hewan apakah aku?',
-                        speechText: 'Suaraku moo, moo. Aku bertubuh besar dan menghasilkan susu sehat. Hewan apakah aku?',
-                        correctId: 'sapi',
-                        explanation: 'Hebat! Sapi bersuara moo dan menghasilkan susu!',
-                        options: [
-                            { id: 'ayam', label: 'AYAM', emoji: '🐔', bg: 'bg-orange-50 border-orange-300' },
-                            { id: 'sapi', label: 'SAPI', emoji: '🐮', bg: 'bg-emerald-50 border-emerald-300' },
-                            { id: 'domba', label: 'DOMBA', emoji: '🐑', bg: 'bg-slate-50 border-slate-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'dunia_hewan',
-                        questionText: 'Aku hidup di dalam air, punya sirip, dan berenang memakai ekor. Hewan apakah aku?',
-                        speechText: 'Aku hidup di dalam air, punya sirip, dan berenang memakai ekor. Hewan apakah aku?',
-                        correctId: 'ikan',
-                        explanation: 'Pintar! Ikan hidup di air dan berenang dengan siripnya!',
-                        options: [
-                            { id: 'ikan', label: 'IKAN', emoji: '🐟', bg: 'bg-sky-50 border-sky-300' },
-                            { id: 'burung', label: 'BURUNG', emoji: '🐦', bg: 'bg-indigo-50 border-indigo-300' },
-                            { id: 'gajah', label: 'GAJAH', emoji: '🐘', bg: 'bg-stone-50 border-stone-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'dunia_hewan',
-                        questionText: 'Aku punya sayap dan bisa terbang tinggi di udara. Rumahku sarang di atas pohon. Hewan apakah aku?',
-                        speechText: 'Aku punya sayap dan bisa terbang tinggi di udara. Rumahku sarang di atas pohon. Hewan apakah aku?',
-                        correctId: 'burung',
-                        explanation: 'Tepat sekali! Burung memiliki sayap untuk terbang tinggi!',
-                        options: [
-                            { id: 'kura', label: 'KURA-KURA', emoji: '🐢', bg: 'bg-lime-50 border-lime-300' },
-                            { id: 'burung', label: 'BURUNG', emoji: '🕊️', bg: 'bg-sky-50 border-sky-300' },
-                            { id: 'singa', label: 'SINGA', emoji: '🦁', bg: 'bg-amber-50 border-amber-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'dunia_hewan',
-                        questionText: 'Aku dijuluki Raja Hutan, suaraku mengaum keras "Roar!", dan punya rambut lebat di kepala. Siapakah aku?',
-                        speechText: 'Aku dijuluki Raja Hutan, suaraku mengaum keras roar, dan punya rambut lebat di kepala. Siapakah aku?',
-                        correctId: 'singa',
-                        explanation: 'Luar biasa! Singa adalah raja hutan yang gagah!',
-                        options: [
-                            { id: 'monyet', label: 'MONYET', emoji: '🐵', bg: 'bg-amber-50 border-amber-300' },
-                            { id: 'jerapah', label: 'JERAPAH', emoji: '🦒', bg: 'bg-yellow-50 border-yellow-300' },
-                            { id: 'singa', label: 'SINGA', emoji: '🦁', bg: 'bg-orange-50 border-orange-300' }
-                        ]
-                    }
+            hewan: {
+                title: "🦁 Dunia Hewan",
+                soal: [
+                    { t: "Telingaku panjang, suka melompat, dan makan wortel. Siapakah aku?", o: ["🐰 Kelinci", "🐱 Kucing", "🦆 Bebek"], j: 0 },
+                    { t: "Suaraku 'Moo... moo...', bertubuh besar penghasil susu. Siapakah aku?", o: ["🐮 Sapi", "🐔 Ayam", "🐑 Domba"], j: 0 },
+                    { t: "Aku raja hutan, suaraku 'Roar!', punya surai lebat. Siapakah aku?", o: ["🦁 Singa", "🐵 Monyet", "🦒 Jerapah"], j: 0 },
+                    { t: "Hewan air yang punya sirip dan berenang menggunakan ekor. Siapakah aku?", o: ["🐟 Ikan", "🐦 Burung", "🐸 Katak"], j: 0 },
+                    { t: "Aku punya sayap, bisa terbang tinggi di langit, dan bersarang di pohon. Siapakah aku?", o: ["🕊️ Burung", "🐢 Kura-kura", "🐰 Kelinci"], j: 0 }
                 ]
             },
-            {
-                id: 'angka_berhitung',
-                title: 'Angka & Berhitung',
-                subtitle: 'Menghitung jumlah gambar benda dan hewan 1 sampai 10',
-                emoji: '🔢',
-                decorEmojis: ['1️⃣', '2️⃣', '3️⃣'],
-                introSpeech: 'Ayo belajar Angka dan Berhitung! Kita hitung bersama gambar-gambar lucu ya!',
-                cardBg: 'bg-gradient-to-br from-amber-50 to-yellow-100',
-                borderClass: 'border-amber-300 hover:border-amber-400',
-                badgeBg: 'bg-amber-500 text-white',
-                titleColor: 'text-amber-700',
-                questions: [
-                    {
-                        themeId: 'angka_berhitung',
-                        visualEmojis: ['🍎', '🍎'],
-                        visualCaption: 'Hitung Apelnya!',
-                        questionText: 'Ayo hitung bersama! Ada berapa jumlah buah Apel di dalam kotak?',
-                        speechText: 'Ayo hitung bersama! Ada berapa jumlah buah Apel di dalam kotak?',
-                        correctId: '2',
-                        explanation: 'Benar! Satu, dua. Ada 2 buah Apel!',
-                        options: [
-                            { id: '1', label: '1 (SATU)', emoji: '1️⃣', bg: 'bg-sky-50 border-sky-300' },
-                            { id: '2', label: '2 (DUA)', emoji: '2️⃣', bg: 'bg-emerald-50 border-emerald-300' },
-                            { id: '4', label: '4 (EMPAT)', emoji: '4️⃣', bg: 'bg-amber-50 border-amber-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'angka_berhitung',
-                        visualEmojis: ['🐥', '🐥', '🐥', '🐥'],
-                        visualCaption: 'Hitung Anak Ayamnya!',
-                        questionText: 'Lucunya anak ayam ini! Ada berapa ekor anak ayam di atas?',
-                        speechText: 'Lucunya anak ayam ini! Ada berapa ekor anak ayam di atas?',
-                        correctId: '4',
-                        explanation: 'Hebat! Satu, dua, tiga, empat. Ada 4 ekor anak ayam!',
-                        options: [
-                            { id: '3', label: '3 (TIGA)', emoji: '3️⃣', bg: 'bg-purple-50 border-purple-300' },
-                            { id: '4', label: '4 (EMPAT)', emoji: '4️⃣', bg: 'bg-yellow-50 border-yellow-300' },
-                            { id: '5', label: '5 (LIMA)', emoji: '5️⃣', bg: 'bg-rose-50 border-rose-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'angka_berhitung',
-                        visualEmojis: ['⭐', '⭐', '⭐', '⭐', '⭐', '⭐'],
-                        visualCaption: 'Hitung Bintangnya!',
-                        questionText: 'Berkilau sekali bintang-bintang ini! Ada berapa jumlah bintang di atas?',
-                        speechText: 'Berkilau sekali bintang-bintang ini! Ada berapa jumlah bintang di atas?',
-                        correctId: '6',
-                        explanation: 'Pintar sekali! Ada 6 bintang yang berkilau!',
-                        options: [
-                            { id: '6', label: '6 (ENAM)', emoji: '6️⃣', bg: 'bg-amber-50 border-amber-300' },
-                            { id: '5', label: '5 (LIMA)', emoji: '5️⃣', bg: 'bg-sky-50 border-sky-300' },
-                            { id: '8', label: '8 (DELAPAN)', emoji: '8️⃣', bg: 'bg-emerald-50 border-emerald-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'angka_berhitung',
-                        visualEmojis: ['🎈', '🎈', '🎈', '🎈', '🎈', '🎈', '🎈', '🎈'],
-                        visualCaption: 'Hitung Balonnya!',
-                        questionText: 'Balon warna-warni siap terbang! Ada berapa jumlah balon semuanya?',
-                        speechText: 'Balon warna-warni siap terbang! Ada berapa jumlah balon semuanya?',
-                        correctId: '8',
-                        explanation: 'Tepat! Semuanya ada 8 buah balon!',
-                        options: [
-                            { id: '7', label: '7 (TUJUH)', emoji: '7️⃣', bg: 'bg-rose-50 border-rose-300' },
-                            { id: '9', label: '9 (SEMBILAN)', emoji: '9️⃣', bg: 'bg-indigo-50 border-indigo-300' },
-                            { id: '8', label: '8 (DELAPAN)', emoji: '8️⃣', bg: 'bg-emerald-50 border-emerald-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'angka_berhitung',
-                        visualEmojis: ['🐟', '🐟', '🐟', '🐟', '🐟', '🐟', '🐟', '🐟', '🐟', '🐟'],
-                        visualCaption: 'Hitung Ikannya!',
-                        questionText: 'Wah banyak sekali ikan berenang! Ada berapa ekor ikan di atas?',
-                        speechText: 'Wah banyak sekali ikan berenang! Ada berapa ekor ikan di atas?',
-                        correctId: '10',
-                        explanation: 'Luar biasa! Kamu berhasil menghitung sampai 10 ekor ikan!',
-                        options: [
-                            { id: '9', label: '9 (SEMBILAN)', emoji: '9️⃣', bg: 'bg-amber-50 border-amber-300' },
-                            { id: '10', label: '10 (SEPULUH)', emoji: '🔟', bg: 'bg-sky-50 border-sky-300' },
-                            { id: '7', label: '7 (TUJUH)', emoji: '7️⃣', bg: 'bg-purple-50 border-purple-300' }
-                        ]
-                    }
+            angka: {
+                title: "🔢 Angka & Berhitung",
+                soal: [
+                    { t: "Berapa jumlah jari pada satu tangan manusia?", o: ["3 Jari", "5 Jari", "10 Jari"], j: 1 },
+                    { t: "Angka berapa setelah angka 3?", o: ["2", "4", "5"], j: 1 },
+                    { t: "Jika Ibu punya 2 apel, lalu diberi Ayah 1 apel lagi, berapa jumlah apel Ibu sekarang?", o: ["2 Apel", "3 Apel", "4 Apel"], j: 1 },
+                    { t: "Bentuk angka berapakah yang mirip seperti bebek berenang?", o: ["Angka 2", "Angka 3", "Angka 8"], j: 0 },
+                    { t: "Berapa jumlah roda pada sebuah becak?", o: ["2 Roda", "3 Roda", "4 Roda"], j: 1 }
                 ]
             },
-            {
-                id: 'huruf_kata',
-                title: 'Huruf & Kata Awal',
-                subtitle: 'Tebak huruf depan dari gambar benda (A-Z)',
-                emoji: '🔤',
-                decorEmojis: ['🅰️', '🅱️', '🆎'],
-                introSpeech: 'Ayo mengenal Huruf dan Kata Awal! Kita tebak huruf depan dari nama gambar ya!',
-                cardBg: 'bg-gradient-to-br from-sky-50 to-blue-100',
-                borderClass: 'border-sky-300 hover:border-sky-400',
-                badgeBg: 'bg-sky-600 text-white',
-                titleColor: 'text-sky-700',
-                questions: [
-                    {
-                        themeId: 'huruf_kata',
-                        visualEmojis: ['🍎'],
-                        visualCaption: '_ P E L (Apel)',
-                        questionText: 'Ini adalah gambar buah APEL. Huruf apakah yang paling depan dari kata APEL?',
-                        speechText: 'Ini adalah gambar buah Apel. Huruf apakah yang paling depan dari kata Apel?',
-                        correctId: 'A',
-                        explanation: 'Benar! A untuk APEL!',
-                        options: [
-                            { id: 'A', label: 'HURUF A', emoji: '🅰️', bg: 'bg-rose-50 border-rose-300' },
-                            { id: 'B', label: 'HURUF B', emoji: '🅱️', bg: 'bg-sky-50 border-sky-300' },
-                            { id: 'C', label: 'HURUF C', emoji: '🇨', bg: 'bg-amber-50 border-amber-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'huruf_kata',
-                        visualEmojis: ['⚽'],
-                        visualCaption: '_ O L A (Bola)',
-                        questionText: 'Ini adalah gambar BOLA untuk bermain. Huruf apakah yang paling depan dari kata BOLA?',
-                        speechText: 'Ini adalah gambar Bola untuk bermain. Huruf apakah yang paling depan dari kata Bola?',
-                        correctId: 'B',
-                        explanation: 'Pintar! B untuk BOLA!',
-                        options: [
-                            { id: 'D', label: 'HURUF D', emoji: '🇩', bg: 'bg-purple-50 border-purple-300' },
-                            { id: 'B', label: 'HURUF B', emoji: '🅱️', bg: 'bg-emerald-50 border-emerald-300' },
-                            { id: 'M', label: 'HURUF M', emoji: '🇲', bg: 'bg-orange-50 border-orange-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'huruf_kata',
-                        visualEmojis: ['🐘'],
-                        visualCaption: '_ A J A H (Gajah)',
-                        questionText: 'Hewan besar berbelalai panjang ini bernama GAJAH. Apa huruf depan kata GAJAH?',
-                        speechText: 'Hewan besar berbelalai panjang ini bernama Gajah. Apa huruf depan kata Gajah?',
-                        correctId: 'G',
-                        explanation: 'Hebat! G untuk GAJAH!',
-                        options: [
-                            { id: 'K', label: 'HURUF K', emoji: '🇰', bg: 'bg-amber-50 border-amber-300' },
-                            { id: 'S', label: 'HURUF S', emoji: '🇸', bg: 'bg-sky-50 border-sky-300' },
-                            { id: 'G', label: 'HURUF G', emoji: '🇬', bg: 'bg-emerald-50 border-emerald-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'huruf_kata',
-                        visualEmojis: ['🌞'],
-                        visualCaption: '_ A T A H A R I',
-                        questionText: 'Bersinar terang di pagi hari, namanya MATAHARI. Apa huruf depan kata MATAHARI?',
-                        speechText: 'Bersinar terang di pagi hari, namanya Matahari. Apa huruf depan kata Matahari?',
-                        correctId: 'M',
-                        explanation: 'Tepat sekali! M untuk MATAHARI!',
-                        options: [
-                            { id: 'M', label: 'HURUF M', emoji: '🇲', bg: 'bg-yellow-50 border-yellow-300' },
-                            { id: 'B', label: 'HURUF B', emoji: '🅱️', bg: 'bg-rose-50 border-rose-300' },
-                            { id: 'L', label: 'HURUF L', emoji: '🇱', bg: 'bg-indigo-50 border-indigo-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'huruf_kata',
-                        visualEmojis: ['🏠'],
-                        visualCaption: '_ U M A H (Rumah)',
-                        questionText: 'Tempat tinggal kita bersama keluarga bernama RUMAH. Apa huruf depan kata RUMAH?',
-                        speechText: 'Tempat tinggal kita bersama keluarga bernama Rumah. Apa huruf depan kata Rumah?',
-                        correctId: 'R',
-                        explanation: 'Luar biasa! R untuk RUMAH!',
-                        options: [
-                            { id: 'P', label: 'HURUF P', emoji: '🇵', bg: 'bg-sky-50 border-sky-300' },
-                            { id: 'R', label: 'HURUF R', emoji: '🇷', bg: 'bg-orange-50 border-orange-300' },
-                            { id: 'T', label: 'HURUF T', emoji: '🇹', bg: 'bg-emerald-50 border-emerald-300' }
-                        ]
-                    }
+            huruf: {
+                title: "🔤 Huruf & Kata Awal",
+                soal: [
+                    { t: "Kata 'BOLA' diawali dengan huruf apa?", o: ["Huruf A", "Huruf B", "Huruf C"], j: 1 },
+                    { t: "Hewan 'KUCING' diawali dengan huruf apa?", o: ["Huruf K", "Huruf M", "Huruf S"], j: 0 },
+                    { t: "Huruf pertama dalam abjad (A sampai Z) adalah huruf...", o: ["Huruf Z", "Huruf M", "Huruf A"], j: 2 },
+                    { t: "Benda langit yang bersinar terang di malam hari ('BULAN') diawali huruf apa?", o: ["Huruf B", "Huruf P", "Huruf M"], j: 0 },
+                    { t: "Kendaraan 'MOBIL' diawali dengan huruf apa?", o: ["Huruf M", "Huruf T", "Huruf S"], j: 0 }
                 ]
             },
-            {
-                id: 'bentuk_transportasi',
-                title: 'Bentuk & Transportasi',
-                subtitle: 'Mengenal bentuk geometri & kendaraan darat, laut, udara',
-                emoji: '🚀',
-                decorEmojis: ['🔺', '🚗', '🚢'],
-                introSpeech: 'Ayo bermain Bentuk dan Transportasi! Kita kenali bentuk benda dan kendaraan seru!',
-                cardBg: 'bg-gradient-to-br from-purple-50 to-indigo-100',
-                borderClass: 'border-purple-300 hover:border-purple-400',
-                badgeBg: 'bg-purple-600 text-white',
-                titleColor: 'text-purple-700',
-                questions: [
-                    {
-                        themeId: 'bentuk_transportasi',
-                        visualEmojis: ['⚽', '🪙', '🌞'],
-                        visualCaption: 'Bola, Koin, Matahari',
-                        questionText: 'Benda-benda di atas bentuknya bulat bundar seperti roda. Disebut bentuk apakah itu?',
-                        speechText: 'Benda-benda di atas bentuknya bulat bundar seperti roda. Disebut bentuk apakah itu?',
-                        correctId: 'lingkaran',
-                        explanation: 'Benar! Bentuk bulat bundar disebut LINGKARAN!',
-                        options: [
-                            { id: 'lingkaran', label: 'LINGKARAN', svgType: 'circle', bg: 'bg-rose-50 border-rose-300' },
-                            { id: 'segitiga', label: 'SEGITIGA', svgType: 'triangle', bg: 'bg-amber-50 border-amber-300' },
-                            { id: 'persegi', label: 'PERSEGI', svgType: 'square', bg: 'bg-sky-50 border-sky-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'bentuk_transportasi',
-                        visualEmojis: ['🍕', '⛺'],
-                        visualCaption: 'Potongan Pizza & Tenda',
-                        questionText: 'Potongan pizza dan tenda kemah punya tiga sudut lancip. Bentuk apakah itu?',
-                        speechText: 'Potongan pizza dan tenda kemah punya tiga sudut lancip. Bentuk apakah itu?',
-                        correctId: 'segitiga',
-                        explanation: 'Pintar! Bentuk dengan tiga sisi dan sudut disebut SEGITIGA!',
-                        options: [
-                            { id: 'persegi', label: 'PERSEGI', svgType: 'square', bg: 'bg-emerald-50 border-emerald-300' },
-                            { id: 'segitiga', label: 'SEGITIGA', svgType: 'triangle', bg: 'bg-amber-50 border-amber-300' },
-                            { id: 'lingkaran', label: 'LINGKARAN', svgType: 'circle', bg: 'bg-purple-50 border-purple-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'bentuk_transportasi',
-                        visualEmojis: ['🎁', '🪟'],
-                        visualCaption: 'Kotak Kado & Jendela',
-                        questionText: 'Kotak kado dan jendela punya empat sisi yang sama panjang. Bentuk apakah itu?',
-                        speechText: 'Kotak kado dan jendela punya empat sisi yang sama panjang. Bentuk apakah itu?',
-                        correctId: 'persegi',
-                        explanation: 'Hebat! Kotak dengan empat sisi sama panjang disebut PERSEGI!',
-                        options: [
-                            { id: 'lingkaran', label: 'LINGKARAN', svgType: 'circle', bg: 'bg-sky-50 border-sky-300' },
-                            { id: 'segitiga', label: 'SEGITIGA', svgType: 'triangle', bg: 'bg-rose-50 border-rose-300' },
-                            { id: 'persegi', label: 'PERSEGI', svgType: 'square', bg: 'bg-indigo-50 border-indigo-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'bentuk_transportasi',
-                        questionText: 'Aku punya sayap besi dan bisa membawa penumpang terbang tinggi di atas awan. Kendaraan apakah aku?',
-                        speechText: 'Aku punya sayap besi dan bisa membawa penumpang terbang tinggi di atas awan. Kendaraan apakah aku?',
-                        correctId: 'pesawat',
-                        explanation: 'Tepat! Pesawat Terbang melaju tinggi di udara!',
-                        options: [
-                            { id: 'pesawat', label: 'PESAWAT', emoji: '✈️', bg: 'bg-sky-50 border-sky-300' },
-                            { id: 'mobil', label: 'MOBIL', emoji: '🚗', bg: 'bg-rose-50 border-rose-300' },
-                            { id: 'kapal', label: 'KAPAL LAUT', emoji: '🚢', bg: 'bg-indigo-50 border-indigo-300' }
-                        ]
-                    },
-                    {
-                        themeId: 'bentuk_transportasi',
-                        questionText: 'Aku berlayar mengarungi lautan luas dan ombak air. Kendaraan laut apakah aku?',
-                        speechText: 'Aku berlayar mengarungi lautan luas dan ombak air. Kendaraan laut apakah aku?',
-                        correctId: 'kapal',
-                        explanation: 'Luar biasa! Kapal Laut berlayar di atas air laut!',
-                        options: [
-                            { id: 'kereta', label: 'KERETA API', emoji: '🚂', bg: 'bg-amber-50 border-amber-300' },
-                            { id: 'sepeda', label: 'SEPEDA', emoji: '🚲', bg: 'bg-emerald-50 border-emerald-300' },
-                            { id: 'kapal', label: 'KAPAL LAUT', emoji: '🚢', bg: 'bg-sky-50 border-sky-300' }
-                        ]
-                    }
+            bentuk: {
+                title: "⭐ Bentuk & Transportasi",
+                soal: [
+                    { t: "Benda apakah yang bentuknya bulat sempurna seperti bola?", o: ["Kotak Mainan", "Bola Basket", "Buku Tulis"], j: 1 },
+                    { t: "Kendaraan beroda dua yang dikayuh dengan kaki disebut...", o: ["Sepeda", "Pesawat", "Kereta Api"], j: 0 },
+                    { t: "Kendaraan besar di udara yang punya sayap dan bisa terbang disebut...", o: ["Kapal Laut", "Pesawat Terbang", "Bus Kota"], j: 1 },
+                    { t: "Bentuk bangun datar yang memiliki 3 sisi lancip disebut...", o: ["Segitiga", "Persegi", "Lingkaran"], j: 0 },
+                    { t: "Di mana beroperasinya kereta api?", o: ["Di atas Rel", "Di dalam Air", "Di atas Awan"], j: 0 }
                 ]
             }
-        ];
+        };
 
-        // ==================== 2. STATE APLIKASI & PENYIMPANAN ====================
-        const STORAGE_KEY_RECORDS = 'dunia_kuis_tk_records_v2';
-        const STORAGE_KEY_STARS = 'dunia_kuis_tk_best_stars_v2';
+        // State Aplikasi
+        let currentTheme = null;
+        let currentIndex = 0;
+        let score = 0;
+        let studentName = "";
+        let savedRecords = JSON.parse(localStorage.getItem('kuis_tk_records') || '[]');
 
-        let activeThemeId = 'buah_warna';
-        let activeThemeTitle = 'Buah & Warna';
-        let activeQuestions = [];
-        let currentQuestionIndex = 0;
-        let currentScore = 0;
-        let isQuestionLocked = false;
-        let soundEnabled = true;
-        let clearConfirmPending = false;
-
-        // ==================== 3. WEB AUDIO API (EFEK SUARA SYNTHESIZER CERIA) ====================
-        let audioCtx = null;
-
-        function initAudioContext() {
-            if (!audioCtx) {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (AudioCtx) audioCtx = new AudioCtx();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-        }
-
-        // Bunyi 'Ding-Dong' Ceria saat jawaban benar
-        function playCorrectSound() {
-            if (!soundEnabled) return;
-            initAudioContext();
-            if (!audioCtx) return;
-
-            const now = audioCtx.currentTime;
-            const notes = [587.33, 783.99, 1046.50]; // D5 - G5 - C6
-            notes.forEach((freq, i) => {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(freq, now + i * 0.11);
-
-                gain.gain.setValueAtTime(0.01, now + i * 0.11);
-                gain.gain.exponentialRampToValueAtTime(0.3, now + i * 0.11 + 0.03);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.4);
-
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start(now + i * 0.11);
-                osc.stop(now + i * 0.11 + 0.42);
-            });
-        }
-
-        // Bunyi 'Boing' lembut saat jawaban salah
-        function playWrongSound() {
-            if (!soundEnabled) return;
-            initAudioContext();
-            if (!audioCtx) return;
-
-            const now = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(300, now);
-            osc.frequency.exponentialRampToValueAtTime(175, now + 0.28);
-
-            gain.gain.setValueAtTime(0.24, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-
+        // Fungsi Audio Efek & Suara
+        function playSound(type) {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
             osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.32);
+            gain.connect(ctx.destination);
+            
+            if (type === 'correct') {
+                osc.frequency.setValueAtTime(440, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.3);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+            } else if (type === 'wrong') {
+                osc.frequency.setValueAtTime(200, ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(120, ctx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.2);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.2);
+            }
         }
 
-        // Musik Fanfare Kemenangan
-        function playVictorySound() {
-            if (!soundEnabled) return;
-            initAudioContext();
-            if (!audioCtx) return;
-
-            const now = audioCtx.currentTime;
-            const melody = [
-                { f: 523.25, t: 0.0, d: 0.14 },
-                { f: 659.25, t: 0.15, d: 0.14 },
-                { f: 783.99, t: 0.30, d: 0.14 },
-                { f: 1046.50, t: 0.46, d: 0.45 },
-                { f: 783.99, t: 0.94, d: 0.18 },
-                { f: 1046.50, t: 1.15, d: 0.55 }
-            ];
-
-            melody.forEach(n => {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(n.f, now + n.t);
-                gain.gain.setValueAtTime(0.26, now + n.t);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start(now + n.t);
-                osc.stop(now + n.t + n.d + 0.02);
-            });
-        }
-
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            document.getElementById('btn-toggle-sound').textContent = soundEnabled ? '🔊' : '🔇';
-            if (!soundEnabled && 'speechSynthesis' in window) {
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'id-ID';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
             }
         }
 
-        // ==================== 4. WEB SPEECH API (BAHASA INDONESIA id-ID) ====================
-        function speakText(text, callbackAfter = null) {
-            if (!soundEnabled || !('speechSynthesis' in window)) {
-                if (callbackAfter) callbackAfter();
-                return;
-            }
+        // Render Beranda / Menu Utama
+        function renderHome() {
+            let html = `
+                <div class="text-center">
+                    <h2 class="text-2xl font-bold text-indigo-600 mb-2">Halo Adik Pintar! 👋</h2>
+                    <p class="text-gray-600 mb-4 text-sm">Pilih tema kuis seru di bawah ini:</p>
+                    
+                    <div class="flex flex-col gap-3 mb-6">
+            `;
 
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'id-ID';
-            utterance.rate = 0.92;  // Kecepatan ramah anak TK
-            utterance.pitch = 1.15; // Intonasi ceria
-
-            const voices = window.speechSynthesis.getVoices();
-            const idVoice = voices.find(v => v.lang.toLowerCase().includes('id'));
-            if (idVoice) utterance.voice = idVoice;
-
-            const speakIcon = document.getElementById('speak-icon');
-            utterance.onstart = () => {
-                if (speakIcon) speakIcon.classList.add('animate-bounce');
-            };
-            utterance.onend = () => {
-                if (speakIcon) speakIcon.classList.remove('animate-bounce');
-                if (callbackAfter) callbackAfter();
-            };
-            utterance.onerror = () => {
-                if (speakIcon) speakIcon.classList.remove('animate-bounce');
-                if (callbackAfter) callbackAfter();
-            };
-
-            window.speechSynthesis.speak(utterance);
-        }
-
-        function speakCurrentQuestion() {
-            const q = activeQuestions[currentQuestionIndex];
-            if (q) speakText(q.speechText);
-        }
-
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-        }
-
-        // ==================== 5. ANIMASI KONFETI & BINTANG ====================
-        function triggerConfetti(amount = 18) {
-            const emojis = ['⭐', '🌟', '✨', '🎉', '🎈', '🌈'];
-            for (let i = 0; i < amount; i++) {
-                const el = document.createElement('div');
-                el.className = 'confetti-piece';
-                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-                el.style.left = (Math.random() * 92 + 2) + 'vw';
-                el.style.top = '-25px';
-                el.style.animationDelay = (Math.random() * 0.35) + 's';
-                document.body.appendChild(el);
-                setTimeout(() => el.remove(), 2200);
-            }
-        }
-
-        // ==================== 6. NAMA ANAK & BINTANG TERBAIK PER TEMA ====================
-        function getChildName() {
-            const val = document.getElementById('child-name-input').value.trim();
-            if (!val) return 'Adik Pintar';
-            return val.replace(/\b\w/g, c => c.toUpperCase());
-        }
-
-        function getBestStarsMap() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY_STARS);
-                return raw ? JSON.parse(raw) : {};
-            } catch (e) {
-                return {};
-            }
-        }
-
-        function updateBestStarForTheme(themeId, score) {
-            try {
-                const map = getBestStarsMap();
-                const prev = map[themeId] || 0;
-                if (score > prev) {
-                    map[themeId] = score;
-                    localStorage.setItem(STORAGE_KEY_STARS, JSON.stringify(map));
-                }
-            } catch (e) {
-                console.error('Gagal menyimpan bintang tema:', e);
-            }
-        }
-
-        function handleNameChange() {
-            // Memastikan UI tetap responsif saat nama diketik
-        }
-
-        // ==================== 7. RENDER MENU UTAMA (BERANDA) ====================
-        function renderHomeThemes() {
-            const grid = document.getElementById('themes-grid');
-            const bestStars = getBestStarsMap();
-            let totalEarned = 0;
-
-            grid.innerHTML = quizThemes.map((theme, idx) => {
-                const earned = bestStars[theme.id] || 0;
-                totalEarned += earned;
-
-                // Buat visual 5 bintang kecil (misal ⭐⭐⭐☆☆)
-                let starsVisual = '';
-                for (let s = 1; s <= 5; s++) {
-                    starsVisual += s <= earned ? '⭐' : '☆';
-                }
-
-                return `
-                    <button onclick="startQuiz('${theme.id}')" class="card-3d ${theme.cardBg} border-4 ${theme.borderClass} rounded-[2rem] p-5 text-left flex flex-col justify-between cursor-pointer focus:outline-none relative overflow-hidden">
-                        <!-- Nomor Tema & Badge Bintang Diperoleh -->
-                        <div class="flex items-center justify-between gap-2 w-full mb-3">
-                            <span class="${theme.badgeBg} font-display font-bold text-xs px-3 py-1 rounded-full">
-                                Tema ${idx + 1} • 5 Soal
-                            </span>
-                            <span class="bg-white/90 border-2 border-amber-300 text-amber-800 font-display font-bold text-xs sm:text-sm px-2.5 py-1 rounded-full shadow-2xs" title="Bintang Terbaik Diperoleh">
-                                ${starsVisual} (${earned}/5)
-                            </span>
-                        </div>
-
-                        <!-- Ikon Besar & Judul Tema -->
-                        <div class="flex items-center gap-4 my-2">
-                            <div class="w-16 h-16 sm:w-20 sm:h-20 bg-white rounded-3xl shadow-sm border-2 border-white flex items-center justify-center text-4xl sm:text-5xl shrink-0">
-                                ${theme.emoji}
-                            </div>
-                            <div>
-                                <h3 class="font-display font-bold text-xl sm:text-2xl ${theme.titleColor} leading-snug">
-                                    ${theme.title}
-                                </h3>
-                                <p class="text-slate-600 text-xs sm:text-sm font-bold mt-0.5 line-clamp-2">
-                                    ${theme.subtitle}
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- Footer Kartu -->
-                        <div class="mt-3 pt-2.5 border-t border-black/10 flex items-center justify-between w-full">
-                            <span class="text-lg tracking-widest">${theme.decorEmojis.join(' ')}</span>
-                            <span class="font-display font-bold text-sm sm:text-base ${theme.titleColor} flex items-center gap-1">
-                                Ayo Main <span>▶️</span>
-                            </span>
-                        </div>
+            for (let key in kuisData) {
+                let bestStars = localStorage.getItem('star_' + key) || 0;
+                html += `
+                    <button onclick="selectTheme('${key}')" class="flex justify-between items-center bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 p-3 rounded-2xl transition transform hover:scale-102 font-bold text-amber-900 text-left">
+                        <span class="text-lg">${kuisData[key].title}</span>
+                        <span class="text-sm bg-amber-200 px-3 py-1 rounded-full">⭐ ${bestStars}/5</span>
                     </button>
                 `;
-            }).join('');
-
-            // Update total bintang keseluruhan di header beranda
-            document.getElementById('total-collected-badge').textContent = `⭐ ${totalEarned} / 25 Bintang`;
-        }
-
-        // ==================== 8. NAVIGASI LAYAR ====================
-        function showScreen(screenId) {
-            ['screen-home', 'screen-quiz', 'screen-result'].forEach(id => {
-                document.getElementById(id).classList.add('hidden');
-            });
-            document.getElementById(screenId).classList.remove('hidden');
-
-            const scoreBadge = document.getElementById('header-score-badge');
-            if (screenId === 'screen-quiz') {
-                scoreBadge.classList.remove('hidden');
-                scoreBadge.classList.add('flex');
-            } else {
-                scoreBadge.classList.add('hidden');
-                scoreBadge.classList.remove('flex');
-            }
-        }
-
-        function goHome() {
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-            renderHomeThemes();
-            showScreen('screen-home');
-        }
-
-        // ==================== 9. MEMULAI KUIS (TEMA SPESIFIK ATAU MODE ACAK) ====================
-        function startQuiz(themeId) {
-            initAudioContext();
-            activeThemeId = themeId;
-            currentQuestionIndex = 0;
-            currentScore = 0;
-
-            let introSpeechText = '';
-
-            if (themeId === 'mixed') {
-                activeThemeTitle = 'Mode Acak / Campuran';
-                // Gabungkan semua soal dari 5 tema, acak urutannya, lalu ambil 10 soal
-                const allPool = quizThemes.flatMap(t => t.questions);
-                activeQuestions = shuffleArray([...allPool]).slice(0, 10);
-                introSpeechText = 'Waaah seru! Kamu memilih Mode Acak Campuran. Ayo selesaikan sepuluh tantangan dari semua tema!';
-            } else {
-                const selectedTheme = quizThemes.find(t => t.id === themeId);
-                activeThemeTitle = selectedTheme.title;
-                activeQuestions = [...selectedTheme.questions];
-                introSpeechText = selectedTheme.introSpeech;
             }
 
-            // Update Header Skor
-            document.getElementById('header-star-count').textContent = '0';
-            document.getElementById('header-total-count').textContent = activeQuestions.length;
-
-            // Update Badge Tema di Layar Kuis
-            const themeIcon = themeId === 'mixed' ? '🎲' : quizThemes.find(t => t.id === themeId).emoji;
-            document.getElementById('quiz-theme-badge').innerHTML = `${themeIcon} ${activeThemeTitle}`;
-
-            showScreen('screen-quiz');
-            renderQuestion(false); // Render soal pertama tanpa tabrakan suara
-
-            // Bacakan suara pembuka tema, lalu lanjut membacakan soal pertama
-            speakText(introSpeechText, () => {
-                if (currentQuestionIndex === 0 && !document.getElementById('screen-quiz').classList.contains('hidden')) {
-                    speakCurrentQuestion();
-                }
-            });
-        }
-
-        function replayCurrentTheme() {
-            startQuiz(activeThemeId);
-        }
-
-        function shuffleArray(arr) {
-            for (let i = arr.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [arr[i], arr[j]] = [arr[j], arr[i]];
-            }
-            return arr;
-        }
-
-        // ==================== 10. RENDER PERTANYAAN & OPSI JAWABAN ====================
-        function renderQuestion(autoSpeak = true) {
-            isQuestionLocked = false;
-            const q = activeQuestions[currentQuestionIndex];
-            const totalQ = activeQuestions.length;
-
-            // Update Nomor Soal & Progress Bar Karakter Berjalan
-            document.getElementById('question-counter').textContent = `Soal ${currentQuestionIndex + 1} dari ${totalQ}`;
-            const pct = Math.round(((currentQuestionIndex + 1) / totalQ) * 100);
-            document.getElementById('progress-bar').style.width = `${pct}%`;
-            document.getElementById('progress-runner').style.left = `${Math.min(pct, 96)}%`;
-
-            // Sembunyikan banner feedback
-            document.getElementById('feedback-box').classList.add('hidden');
-
-            // Render Visual Pendukung Soal jika ada (misal kumpulan apel untuk dihitung, buah untuk ditebak warnanya, atau gambar benda)
-            const visualBox = document.getElementById('question-visual-box');
-            const visualContent = document.getElementById('question-visual-content');
-            const visualCaption = document.getElementById('question-visual-caption');
-
-            if (q.visualEmojis && q.visualEmojis.length > 0) {
-                visualBox.classList.remove('hidden');
-                visualBox.classList.add('flex');
-
-                // Sesuaikan ukuran emoji jika banyak (misal 10 ikan)
-                const sizeClass = q.visualEmojis.length >= 6 ? 'text-4xl sm:text-5xl' : 'text-6xl sm:text-7xl';
-                visualContent.innerHTML = q.visualEmojis.map(em => `<span class="${sizeClass} drop-shadow-xs">${em}</span>`).join('');
-
-                if (q.visualCaption) {
-                    visualCaption.textContent = q.visualCaption;
-                    visualCaption.classList.remove('hidden');
-                } else {
-                    visualCaption.classList.add('hidden');
-                }
-            } else {
-                visualBox.classList.add('hidden');
-                visualBox.classList.remove('flex');
-            }
-
-            // Set Teks Pertanyaan
-            document.getElementById('question-text').textContent = q.questionText;
-
-            // Render 3 Kartu Jawaban Besar
-            const grid = document.getElementById('options-grid');
-            grid.innerHTML = '';
-
-            q.options.forEach(opt => {
-                const btn = document.createElement('button');
-                btn.id = `opt-btn-${opt.id}`;
-                btn.onclick = () => handleAnswer(opt.id);
-
-                if (opt.colorHex) {
-                    // Kartu Pilihan Warna (Lingkaran Warna Besar)
-                    btn.className = 'card-3d bg-white border-4 border-slate-200 hover:border-amber-400 rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center gap-3 cursor-pointer focus:outline-none';
-                    btn.innerHTML = `
-                        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full shadow-inner border-4 pointer-events-none" style="background-color: ${opt.colorHex}; border-color: ${opt.borderHex};"></div>
-                        <span class="font-display font-bold text-2xl sm:text-3xl text-slate-800 tracking-wide pointer-events-none">${opt.label}</span>
-                    `;
-                } else if (opt.svgType) {
-                    // Kartu Pilihan Bentuk Geometri SVG Besar
-                    btn.className = `card-3d ${opt.bg} border-4 rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center gap-3 cursor-pointer focus:outline-none`;
-                    btn.innerHTML = `
-                        <div class="pointer-events-none">${renderGeometrySVG(opt.svgType)}</div>
-                        <span class="font-display font-bold text-2xl sm:text-3xl text-slate-800 tracking-wide pointer-events-none">${opt.label}</span>
-                    `;
-                } else {
-                    // Kartu Pilihan Emoji Besar
-                    btn.className = `card-3d ${opt.bg} border-4 rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center gap-3 cursor-pointer focus:outline-none`;
-                    btn.innerHTML = `
-                        <span class="text-6xl sm:text-7xl drop-shadow-sm pointer-events-none">${opt.emoji}</span>
-                        <span class="font-display font-bold text-2xl sm:text-3xl text-slate-800 tracking-wide pointer-events-none">${opt.label}</span>
-                    `;
-                }
-
-                grid.appendChild(btn);
-            });
-
-            if (autoSpeak) {
-                setTimeout(() => speakCurrentQuestion(), 300);
-            }
-        }
-
-        function renderGeometrySVG(type) {
-            if (type === 'circle') {
-                return `<svg class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-xs" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#F43F5E" stroke="#BE123C" stroke-width="6"/></svg>`;
-            }
-            if (type === 'triangle') {
-                return `<svg class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-xs" viewBox="0 0 100 100"><polygon points="50,10 92,88 8,88" fill="#F59E0B" stroke="#B45309" stroke-width="6" stroke-linejoin="round"/></svg>`;
-            }
-            return `<svg class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-xs" viewBox="0 0 100 100"><rect x="14" y="14" width="72" height="72" rx="10" fill="#3B82F6" stroke="#1D4ED8" stroke-width="6"/></svg>`;
-        }
-
-        // ==================== 11. PENANGANAN JAWABAN ANAK ====================
-        const cheers = [
-            'Hebat sekali! Kamu dapat 1 Bintang!',
-            'Pintar sekali! Jawabanmu benar!',
-            'Luar biasa! Anak cerdas!',
-            'Yeeay, tepat sekali!'
-        ];
-
-        function handleAnswer(selectedId) {
-            if (isQuestionLocked) return;
-
-            const q = activeQuestions[currentQuestionIndex];
-            const feedbackBox = document.getElementById('feedback-box');
-            const selectedBtn = document.getElementById(`opt-btn-${selectedId}`);
-
-            if (selectedId === q.correctId) {
-                // JAWABAN BENAR
-                isQuestionLocked = true;
-                playCorrectSound();
-                triggerConfetti(16);
-
-                currentScore++;
-                document.getElementById('header-star-count').textContent = currentScore;
-
-                selectedBtn.classList.add('ring-8', 'ring-emerald-400', 'scale-105', 'bg-emerald-100');
-
-                const randomCheer = cheers[Math.floor(Math.random() * cheers.length)];
-                feedbackBox.innerHTML = `🌟 ${randomCheer} <div class="text-sm sm:text-base font-body font-bold mt-1 text-emerald-700">${q.explanation}</div>`;
-                feedbackBox.className = 'mb-5 p-4 rounded-3xl text-center font-display font-bold text-xl sm:text-2xl border-4 bg-emerald-100 border-emerald-400 text-emerald-800 animate-pop';
-                feedbackBox.classList.remove('hidden');
-
-                speakText(`${randomCheer} ${q.explanation}`);
-
-                setTimeout(() => {
-                    currentQuestionIndex++;
-                    if (currentQuestionIndex < activeQuestions.length) {
-                        renderQuestion(true);
-                    } else {
-                        finishQuiz();
-                    }
-                }, 2800);
-
-            } else {
-                // JAWABAN SALAH (RAMAH ANAK: GOYANGAN LEMBUT + KESEMPATAN COBA LAGI)
-                playWrongSound();
-                selectedBtn.classList.add('animate-wiggle', 'opacity-55');
-                selectedBtn.disabled = true;
-
-                const gentleHint = 'Hampir tepat! Yuk coba pilih kartu yang lain ya! 😊';
-                feedbackBox.innerHTML = `💡 ${gentleHint}`;
-                feedbackBox.className = 'mb-5 p-4 rounded-3xl text-center font-display font-bold text-lg sm:text-2xl border-4 bg-amber-100 border-amber-400 text-amber-900 animate-pop';
-                feedbackBox.classList.remove('hidden');
-
-                speakText('Hampir tepat! Yuk coba pilih kartu yang lain ya!');
-            }
-        }
-
-        // ==================== 12. LAYAR HASIL & SERTIFIKAT BINTANG ====================
-        function finishQuiz() {
-            playVictorySound();
-            triggerConfetti(36);
-            showScreen('screen-result');
-
-            const childName = getChildName();
-            const maxQ = activeQuestions.length;
-
-            document.getElementById('result-theme-label').textContent = `Tema: ${activeThemeTitle}`;
-            document.getElementById('result-child-name').textContent = childName;
-            document.getElementById('result-score-number').textContent = currentScore;
-            document.getElementById('result-max-number').textContent = maxQ;
-
-            // Render Barisan Bintang Visual
-            const starsContainer = document.getElementById('result-stars-container');
-            starsContainer.innerHTML = '';
-            for (let i = 1; i <= maxQ; i++) {
-                const span = document.createElement('span');
-                if (i <= currentScore) {
-                    span.textContent = '⭐';
-                    span.className = 'inline-block animate-bounce';
-                    span.style.animationDelay = `${i * 0.08}s`;
-                } else {
-                    span.textContent = '☆';
-                    span.className = 'inline-block text-slate-300';
-                }
-                starsContainer.appendChild(span);
-            }
-
-            // Kalimat Pujian & Apresiasi
-            const ratio = currentScore / maxQ;
-            let praise = '';
-            let badgeText = '';
-
-            if (ratio >= 0.8) {
-                badgeText = 'Sangat Hebat! 🌟';
-                praise = `Selamat ${childName}! Kamu hebat sekali dan berhasil mengumpulkan ${currentScore} bintang di tema ${activeThemeTitle}!`;
-            } else if (ratio >= 0.5) {
-                badgeText = 'Anak Pintar! 👏';
-                praise = `Bagus sekali ${childName}! Kamu berhasil mengumpulkan ${currentScore} bintang!`;
-            } else {
-                badgeText = 'Terus Semangat! 💪';
-                praise = `Terima kasih sudah bermain ${childName}! Ayo coba lagi supaya bintangmu makin banyak!`;
-            }
-
-            document.getElementById('result-praise-text').textContent = praise;
-            speakText(praise);
-
-            // Simpan Bintang Terbaik jika merupakan tema 1-5
-            if (activeThemeId !== 'mixed') {
-                updateBestStarForTheme(activeThemeId, currentScore);
-            }
-
-            // Simpan ke Riwayat Rekap Guru & Orang Tua
-            saveStudentRecord({
-                id: Date.now(),
-                name: childName,
-                themeId: activeThemeId,
-                themeTitle: activeThemeTitle,
-                score: currentScore,
-                maxScore: maxQ,
-                apresiasi: badgeText,
-                date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
-            });
-        }
-
-        // ==================== 13. REKAP NILAI (GURU & ORANG TUA) ====================
-        function getStudentRecords() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY_RECORDS);
-                return raw ? JSON.parse(raw) : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function saveStudentRecord(record) {
-            try {
-                const list = getStudentRecords();
-                list.unshift(record);
-                localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(list));
-            } catch (e) {
-                console.error('Gagal menyimpan riwayat nilai:', e);
-            }
-        }
-
-        function openTeacherModal() {
-            clearConfirmPending = false;
-            const clearBtn = document.getElementById('btn-clear-records');
-            clearBtn.textContent = '🗑️ Reset Semua Nilai';
-            clearBtn.className = 'bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-4 py-2.5 rounded-xl text-sm transition';
-
-            renderModalSummary();
-            renderRecapTable();
-            document.getElementById('teacher-modal').classList.remove('hidden');
-        }
-
-        function closeTeacherModal() {
-            document.getElementById('teacher-modal').classList.add('hidden');
-        }
-
-        function renderModalSummary() {
-            const container = document.getElementById('modal-theme-summary');
-            const bestStars = getBestStarsMap();
-
-            container.innerHTML = quizThemes.map(t => {
-                const s = bestStars[t.id] || 0;
-                return `
-                    <div class="bg-indigo-50/70 border-2 border-indigo-100 rounded-2xl p-2.5 text-center">
-                        <div class="text-2xl mb-0.5">${t.emoji}</div>
-                        <div class="font-display font-bold text-xs text-slate-700 truncate">${t.title}</div>
-                        <div class="font-display font-bold text-sm text-amber-600 mt-0.5">⭐ ${s} / 5</div>
+            html += `
                     </div>
+                    <button onclick="renderRekap()" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 rounded-2xl shadow transition">
+                        📋 Lihat Rekap Nilai Guru / Orang Tua
+                    </button>
+                </div>
+            `;
+            document.getElementById('app-container').innerHTML = html;
+        }
+
+        function selectTheme(key) {
+            currentTheme = key;
+            currentIndex = 0;
+            score = 0;
+            
+            // Input nama siswa sebelum mulai
+            let html = `
+                <div class="text-center">
+                    <h2 class="text-2xl font-bold text-indigo-600 mb-2">${kuisData[key].title}</h2>
+                    <p class="text-gray-600 mb-4 text-sm">Masukkan nama panggilanmu dulu ya:</p>
+                    <input type="text" id="namaSiswa" placeholder="Contoh: Budi / Siti" class="w-full border-2 border-indigo-300 rounded-xl p-3 text-center text-lg font-bold mb-4 focus:outline-none focus:border-indigo-500">
+                    <button onclick="mulaiKuisResmi()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-2xl shadow transition text-lg">
+                        Mulai Bermain 🚀
+                    </button>
+                    <button onclick="renderHome()" class="mt-3 text-gray-400 text-sm hover:underline">Kembali ke Menu</button>
+                </div>
+            `;
+            document.getElementById('app-container').innerHTML = html;
+        }
+
+        function mulaiKuisResmi() {
+            const input = document.getElementById('namaSiswa').value.trim();
+            studentName = input ? input : "Anak Hebat";
+            renderSoal();
+        }
+
+        function renderSoal() {
+            const dataSoal = kuisData[currentTheme].soal[currentIndex];
+            let html = `
+                <div class="flex justify-between items-center mb-4">
+                    <span class="bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full">Soal ${currentIndex + 1} dari 5</span>
+                    <button onclick="speakText('${dataSoal.t}')" class="bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
+                        🔊 Bacakan Soal
+                    </button>
+                </div>
+
+                <h3 class="text-xl font-bold text-gray-800 mb-6 leading-snug">${dataSoal.t}</h3>
+
+                <div class="flex flex-col gap-3 mb-4">
+            `;
+
+            dataSoal.o.forEach((opsi, idx) => {
+                html += `
+                    <button onclick="jawab(${idx})" class="bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 hover:border-sky-400 text-left p-4 rounded-2xl font-bold text-gray-700 transition transform hover:scale-101">
+                        ${opsi}
+                    </button>
                 `;
-            }).join('');
-        }
-
-        function renderRecapTable() {
-            const tbody = document.getElementById('recap-table-body');
-            const records = getStudentRecords();
-
-            if (records.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="py-8 px-4 text-center text-slate-400 font-bold">
-                            Belum ada riwayat nilai. Pilih salah satu tema kuis untuk mulai bermain! 🎈
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            tbody.innerHTML = records.map((r, idx) => `
-                <tr class="hover:bg-indigo-50/40 transition">
-                    <td class="py-3 px-4 text-slate-500">${idx + 1}</td>
-                    <td class="py-3 px-4 font-display font-bold text-slate-800">
-                        ${escapeHtml(r.name)}
-                        <div class="text-xs font-body text-slate-400 font-normal">${r.date}</div>
-                    </td>
-                    <td class="py-3 px-4 font-bold text-indigo-700">${escapeHtml(r.themeTitle)}</td>
-                    <td class="py-3 px-4 text-center">
-                        <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 px-3 py-1 rounded-full font-display font-bold text-sm">
-                            ⭐ ${r.score} / ${r.maxScore}
-                        </span>
-                    </td>
-                    <td class="py-3 px-4 text-sm font-bold text-emerald-700">${r.apresiasi}</td>
-                </tr>
-            `).join('');
-        }
-
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-
-        function confirmClearRecords() {
-            const btn = document.getElementById('btn-clear-records');
-            if (!clearConfirmPending) {
-                clearConfirmPending = true;
-                btn.textContent = '⚠️ Klik Lagi untuk Hapus Permanen';
-                btn.className = 'bg-rose-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition animate-pulse';
-            } else {
-                localStorage.removeItem(STORAGE_KEY_RECORDS);
-                localStorage.removeItem(STORAGE_KEY_STARS);
-                clearConfirmPending = false;
-                btn.textContent = '🗑️ Reset Semua Nilai';
-                btn.className = 'bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-4 py-2.5 rounded-xl text-sm transition';
-                renderModalSummary();
-                renderRecapTable();
-                renderHomeThemes();
-            }
-        }
-
-        function copyWhatsAppReport() {
-            const records = getStudentRecords();
-            const bestStars = getBestStarsMap();
-
-            let msg = `*🌈 LAPORAN BELAJAR - DUNIA KUIS CERIA TK*\n`;
-            msg += `Nama Anak: *${getChildName()}*\n`;
-            msg += `------------------------------------\n`;
-            msg += `*🌟 Bintang Terbaik Per Tema:*\n`;
-            quizThemes.forEach(t => {
-                msg += `• ${t.emoji} ${t.title}: ${bestStars[t.id] || 0}/5 Bintang\n`;
             });
 
-            if (records.length > 0) {
-                msg += `\n*📝 Riwayat Bermain Terbaru:*\n`;
-                records.slice(0, 10).forEach((r, idx) => {
-                    msg += `${idx + 1}. ${r.name} - ${r.themeTitle}: ⭐ ${r.score}/${r.maxScore} (${r.apresiasi})\n`;
+            html += `</div>
+                <button onclick="renderHome()" class="text-gray-400 text-xs hover:underline mt-2">Keluar ke Menu Utama</button>
+            `;
+
+            document.getElementById('app-container').innerHTML = html;
+            speakText(dataSoal.t);
+        }
+
+        function jawab(pilihanIdx) {
+            const dataSoal = kuisData[currentTheme].soal[currentIndex];
+            const isBenar = pilihanIdx === dataSoal.j;
+
+            if (isBenar) {
+                score++;
+                playSound('correct');
+            } else {
+                playSound('wrong');
+            }
+
+            currentIndex++;
+            if (currentIndex < kuisData[currentTheme].soal.length) {
+                renderSoal();
+            } else {
+                selesaiKuis();
+            }
+        }
+
+        function selesaiKuis() {
+            // Simpan skor bintang terbaik
+            let oldBest = parseInt(localStorage.getItem('star_' + currentTheme) || 0);
+            if (score > oldBest) {
+                localStorage.setItem('star_' + currentTheme, score);
+            }
+
+            // Simpan ke Rekap Nilai
+            savedRecords.unshift({
+                nama: studentName,
+                tema: kuisData[currentTheme].title,
+                skor: score,
+                tanggal: new Date().toLocaleDateString('id-ID')
+            });
+            localStorage.setItem('kuis_tk_records', JSON.stringify(savedRecords));
+
+            let bintangStr = "⭐".repeat(score);
+            let pesan = score === 5 ? "Hebat sekali! Pintar luar biasa! 🎉" : score >= 3 ? "Bagus sekali! Pertahankan ya! 👍" : "Terus semangat belajar ya! 💪";
+
+            let html = `
+                <div class="text-center">
+                    <div class="text-5xl mb-2 bouncing">🏆</div>
+                    <h2 class="text-2xl font-bold text-amber-500 mb-1">Kuis Selesai!</h2>
+                    <p class="text-gray-600 mb-2">Hebat, <b>${studentName}</b>!</p>
+                    <div class="text-3xl font-bold text-indigo-600 mb-2">${bintangStr}</div>
+                    <p class="text-gray-700 font-bold mb-6">Skor kamu: ${score} dari 5</p>
+                    <p class="text-sm bg-amber-50 border border-amber-200 text-amber-800 p-3 rounded-2xl mb-6">${pesan}</p>
+                    
+                    <div class="flex flex-col gap-3">
+                        <button onclick="selectTheme('${currentTheme}')" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-2xl shadow transition">
+                            🔄 Mainkan Lagi Tema Ini
+                        </button>
+                        <button onclick="renderHome()" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 rounded-2xl shadow transition">
+                            🏠 Kembali ke Menu Utama
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('app-container').innerHTML = html;
+            speakText(`Yeay! Kuis selesai. Skor kamu ${score} dari 5.`);
+        }
+
+        function renderRekap() {
+            let html = `
+                <div>
+                    <h2 class="text-2xl font-bold text-indigo-600 mb-2 text-center">📋 Rekap Nilai Siswa</h2>
+                    <p class="text-gray-500 text-xs text-center mb-4">Daftar riwayat kuis anak yang telah dikerjakan.</p>
+                    
+                    <div class="max-h-64 overflow-y-auto flex flex-col gap-2 mb-4">
+            `;
+
+            if (savedRecords.length === 0) {
+                html += `<p class="text-center text-gray-400 py-6 text-sm">Belum ada riwayat kuis.</p>`;
+            } else {
+                savedRecords.forEach(rec => {
+                    html += `
+                        <div class="bg-sky-50 border border-sky-200 p-3 rounded-xl flex justify-between items-center text-sm">
+                            <div>
+                                <p class="font-bold text-gray-800">${rec.nama} <span class="text-xs font-normal text-gray-500">(${rec.tanggal})</span></p>
+                                <p class="text-xs text-indigo-600">${rec.tema}</p>
+                            </div>
+                            <div class="text-right font-bold text-amber-600">
+                                ⭐ ${rec.skor}/5
+                            </div>
+                        </div>
+                    `;
                 });
             }
 
-            const textarea = document.createElement('textarea');
-            textarea.value = msg;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                const toast = document.getElementById('modal-toast');
-                toast.classList.remove('hidden');
-                setTimeout(() => toast.classList.add('hidden'), 3200);
-            } catch (err) {
-                console.error('Gagal menyalin laporan:', err);
-            }
-            document.body.removeChild(textarea);
+            html += `
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="clearRekap()" class="w-1/2 bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold py-2 rounded-xl text-xs transition">
+                            Hapus Riwayat
+                        </button>
+                        <button onclick="renderHome()" class="w-1/2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 rounded-xl text-xs transition">
+                            Kembali
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('app-container').innerHTML = html;
         }
 
-        // ==================== INISIALISASI SAAT HALAMAN DIMUAT ====================
-        window.addEventListener('DOMContentLoaded', () => {
-            renderHomeThemes();
-        });
+        function clearRekap() {
+            if (confirm("Yakin ingin menghapus semua riwayat rekap nilai?")) {
+                localStorage.removeItem('kuis_tk_records');
+                savedRecords = [];
+                renderRekap();
+            }
+        }
+
+        // Jalankan aplikasi pertama kali
+        renderHome();
     </script>
 </body>
 </html>
